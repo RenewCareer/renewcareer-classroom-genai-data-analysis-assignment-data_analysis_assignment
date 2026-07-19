@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+venv/
+.venv/
+env/
+*.egg-info/
+.DS_Store
+results/*
+!results/.gitkeep
+.vscode/
+instructor/
+instructor

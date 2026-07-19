@@ -1,0 +1,128 @@
+name: GitHub Classroom Autograding
+
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+permissions:
+  checks: write
+  actions: read
+  contents: read
+
+jobs:
+  autograding:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-classroom[bot]'
+    timeout-minutes: 20
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          python -m ipykernel install --user --name python3
+
+      - name: Fundamentals A - variables, operators, control flow
+        id: fundamentals-a
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: fundamentals-a
+          command: pytest -m fundamentals_a
+          timeout: 5
+          max-score: 10
+
+      - name: Fundamentals B - data structures, error handling, file I/O
+        id: fundamentals-b
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: fundamentals-b
+          command: pytest -m fundamentals_b
+          timeout: 5
+          max-score: 10
+
+      - name: NumPy
+        id: numpy
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: numpy
+          command: pytest -m numpy
+          timeout: 5
+          max-score: 10
+
+      - name: Pandas - understanding & cleaning data
+        id: pandas-understanding
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: pandas-understanding
+          command: pytest -m pandas_understanding
+          timeout: 5
+          max-score: 15
+
+      - name: Pandas - filtering, grouping, feature engineering
+        id: pandas-manipulation
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: pandas-manipulation
+          command: pytest -m pandas_manipulation
+          timeout: 5
+          max-score: 10
+
+      - name: ML - encoding, feature/target selection, train-test split
+        id: ml-preprocessing
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: ml-preprocessing
+          command: pytest -m ml_preprocessing
+          timeout: 5
+          max-score: 10
+
+      - name: ML - model training & evaluation
+        id: ml-train-evaluate
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: ml-train-evaluate
+          command: pytest -m ml_train_evaluate
+          timeout: 5
+          max-score: 10
+
+      - name: Notebook - executes end-to-end without errors
+        id: notebook-execution
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: notebook-execution
+          command: pytest -m notebook_execution
+          timeout: 10
+          max-score: 5
+
+      - name: Notebook - plots, metrics, and report deliverables
+        id: notebook-deliverables
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: notebook-deliverables
+          command: pytest -m notebook_deliverables
+          timeout: 10
+          max-score: 5
+
+      - name: Autograding Reporter
+        uses: classroom-resources/autograding-grading-reporter@v1
+        env:
+          FUNDAMENTALS-A_RESULTS: "${{steps.fundamentals-a.outputs.result}}"
+          FUNDAMENTALS-B_RESULTS: "${{steps.fundamentals-b.outputs.result}}"
+          NUMPY_RESULTS: "${{steps.numpy.outputs.result}}"
+          PANDAS-UNDERSTANDING_RESULTS: "${{steps.pandas-understanding.outputs.result}}"
+          PANDAS-MANIPULATION_RESULTS: "${{steps.pandas-manipulation.outputs.result}}"
+          ML-PREPROCESSING_RESULTS: "${{steps.ml-preprocessing.outputs.result}}"
+          ML-TRAIN-EVALUATE_RESULTS: "${{steps.ml-train-evaluate.outputs.result}}"
+          NOTEBOOK-EXECUTION_RESULTS: "${{steps.notebook-execution.outputs.result}}"
+          NOTEBOOK-DELIVERABLES_RESULTS: "${{steps.notebook-deliverables.outputs.result}}"
+        with:
+          runners: fundamentals-a,fundamentals-b,numpy,pandas-understanding,pandas-manipulation,ml-preprocessing,ml-train-evaluate,notebook-execution,notebook-deliverables
